@@ -1,0 +1,9 @@
+.env
+
+# banco de dados local (SQLite)
+/data/
+
+# Dependências e build
+node_modules/
+dist/
+build/
