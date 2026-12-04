@@ -1,69 +1,30 @@
-import Image from "next/image";
-import styles from "./page.module.css";
-
-export default function Home() {
+import Link from "next/link";
+import { exigirLoginNaPagina } from "@/lib/auth";
+import { resumoDoPainel } from "@/lib/services/pedidos";
+import { ESTOQUE_BAIXO } from "@/lib/services/produtos";
+import { reais } from "@/lib/formato";
+ 
+export default async function Inicio() {
+  const usuario = await exigirLoginNaPagina();
+  const resumo = resumoDoPainel(ESTOQUE_BAIXO);
+ 
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>
-            To get started, edit the{" "}
-            <code className={styles.code}>page.js</code> file.
-          </h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+    <div>
+      <div className="barra">
+        <h1>Bom trabalho, {usuario.nome}!</h1>
+        <Link href="/pedidos/novo" className="botao">+ Novo pedido</Link>
+      </div>
+      <div className="cartoes">
+        <Link href="/pedidos?status=Aberto" className="cartao"><strong>{resumo.abertos}</strong> pedido(s) em aberto</Link>
+        <div className="cartao"><strong>{reais(resumo.vendidoHoje)}</strong> vendidos hoje</div>
+        <Link href="/produtos" className="cartao"><strong>{resumo.baixos.length}</strong> produto(s) com estoque baixo</Link>
+      </div>
+      {resumo.baixos.length > 0 && (
+        <p className="alerta">
+          Estoque baixo (menos de {ESTOQUE_BAIXO}):{" "}
+          {resumo.baixos.map((p) => `${p.nome} (${p.estoque})`).join(", ")}
+        </p>
+      )}
     </div>
   );
 }
