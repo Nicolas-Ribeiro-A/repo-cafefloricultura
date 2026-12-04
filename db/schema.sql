@@ -1,8 +1,12 @@
+-- Script de criação das tabelas (SQLite)
+-- "IF NOT EXISTS" permite rodar o script várias vezes sem erro.
+ 
+-- Funcionários que usam o sistema (perfil = tipo de acesso)
 CREATE TABLE IF NOT EXISTS usuarios (
   id         INTEGER PRIMARY KEY AUTOINCREMENT,
   nome       TEXT NOT NULL,
   email      TEXT NOT NULL UNIQUE,
-  senha hash TEXT NOT NULL,
+  senha_hash TEXT NOT NULL,
   tipo       TEXT NOT NULL CHECK (tipo IN ('gerente', 'atendente'))
 );
  
